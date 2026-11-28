@@ -351,3 +351,71 @@ test("health and CORS preflight behave", async () => {
   }), makeEnv(db));
   assert.equal(foreign.status, 403);
 });
+
+// ---------------------------------------------------------------------------
+// chi-system v1.2.0 migration tests
+// ---------------------------------------------------------------------------
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const PINNED_COMMIT = "a7f018b7836afe42103b717b5379f72a244dfded";
+
+function readVendor(name) {
+  return readFileSync(path.join(REPO_ROOT, "public", "chi-system", name), "utf8");
+}
+
+async function getPage() {
+  const db = createMockDb();
+  const response = await handler.fetch(new Request("https://sms.chi.qzz.io/"), makeEnv(db));
+  assert.equal(response.status, 200);
+  return { response, html: await response.text() };
+}
+
+test("inbox page uses chi-system v1.2.0, no floating old-system references", async () => {
+  const { response, html } = await getPage();
+  for (const needle of [
+    "chi-system v1.2.0", PINNED_COMMIT,
+    "/chi-system/tokens.css", "/chi-system/components.css", "/chi-system/theme.js",
+    'data-chi-brand="chi"', "github.com/47tsai/chi-system",
+    "chi-btn", "chi-card", "chi-header", "chi-state", "ChiTheme",
+  ]) assert.ok(html.includes(needle), "page should contain: " + needle);
+  for (const banned of [
+    "chi-design-system", "chi-sms-theme", "chi.qzz.io/chi-design-system",
+    "chi-button", "chi-panel", "chi-site-header", "chi-container",
+    "chi-empty", "chi-description", "chi-help", "chi-skip-link",
+    "--chi-color-text-strong", "--chi-text-", "--chi-color-accent-border",
+    "--chi-color-accent-soft", "--chi-shadow-md",
+  ]) assert.ok(!html.includes(banned), "page must not contain: " + banned);
+  const csp = response.headers.get("Content-Security-Policy") || "";
+  assert.ok(!csp.includes("style-src 'self' https://chi.qzz.io"), "CSP must not allow chi.qzz.io styles");
+  assert.ok(!csp.includes("font-src 'self' https://chi.qzz.io"), "CSP must not allow chi.qzz.io fonts");
+  assert.ok(csp.includes("img-src 'self' https://raw.githubusercontent.com"), "CSP keeps pinned logo origin");
+});
+
+test("vendor routes serve the pinned chi-system files, matching public copies", async () => {
+  const db = createMockDb();
+  for (const [route, file, type] of [
+    ["/chi-system/tokens.css", "tokens.css", "text/css"],
+    ["/chi-system/components.css", "components.css", "text/css"],
+    ["/chi-system/theme.js", "theme.js", "application/javascript"],
+  ]) {
+    const response = await handler.fetch(new Request("https://sms.chi.qzz.io" + route), makeEnv(db));
+    assert.equal(response.status, 200, route);
+    assert.ok((response.headers.get("Content-Type") || "").startsWith(type), route);
+    assert.equal(await response.text(), readVendor(file), route + " must equal public copy");
+  }
+});
+
+test("vendored src modules are byte-identical to the public chi-system copies", async () => {
+  const src = readFileSync(path.join(REPO_ROOT, "src", "index.js"), "utf8");
+  assert.ok(src.includes(PINNED_COMMIT), "index.js pins the chi-system commit");
+  for (const file of ["tokens.css", "components.css", "theme.js"]) {
+    const pub = readVendor(file);
+    const mod = readFileSync(path.join(REPO_ROOT, "src", "vendor", file.replace(".css", ".js").replace("theme.js", "theme.js")), "utf8");
+    assert.ok(mod.includes(pub), "src/vendor must contain the full public " + file);
+  }
+  assert.ok(readVendor("tokens.css").includes("--chi-color-brand"), "tokens.css carries brand token");
+  assert.ok(readFileSync(path.join(REPO_ROOT, "public", "chi-system", "README.md"), "utf8").includes(PINNED_COMMIT));
+});
