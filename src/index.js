@@ -6,6 +6,20 @@
 //   messages are split across several embed fields instead of being dropped.
 // - Retention is 30 days, measured from server-side ingestion time (UTC).
 //   Discord copies are a separate copy and are NOT deleted by cleanup.
+// chi-system v1.2.0 (pinned a7f018b7836afe42103b717b5379f72a244dfded).
+// Vendor source: public/chi-system/ (verbatim copies of 47tsai/chi-system
+// dist/ at the pinned commit, see its README). src/vendor/*.js are the same
+// contents wrapped as String.raw template literals so Wrangler bundles them
+// into the single-file Worker, which serves them at /chi-system/*.
+// theme.js must NOT be inlined into PAGE: its header comment contains
+// "</script>", which would close a <script> tag early. Always load it via
+// the /chi-system/theme.js route (synchronous <script> in <head>, before
+// the stylesheets). When updating the version, refresh both copies and
+// run npm test (it asserts they match).
+import CHI_SYSTEM_TOKENS_CSS from "./vendor/tokens.js";
+import CHI_SYSTEM_COMPONENTS_CSS from "./vendor/components.js";
+import CHI_SYSTEM_THEME_JS from "./vendor/theme.js";
+
 const ALLOWED_ORIGIN = "https://sms.chi.qzz.io";
 const MAX_BODY_BYTES = 32 * 1024; // 32 KiB: message <=3500 chars (~10.5 KiB UTF-8) + overhead
 const RETENTION_DAYS = 30;
@@ -242,7 +256,7 @@ async function requireChiAuth(request) {
 
 function page() {
   return new Response(String.raw`<!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-chi-brand="chi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -250,57 +264,49 @@ function page() {
 <meta name="theme-color" content="#f6f8fc">
 <meta name="description" content="Chi SMS 簡訊收件匣">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/47tsai/chi-design-system/main/logo/blue-w.png">
+<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/47tsai/chi-system/a7f018b7836afe42103b717b5379f72a244dfded/dist/logo/chi-w.png">
 <title>Chi SMS · 簡訊收件匣</title>
-<link rel="stylesheet" href="https://chi.qzz.io/chi-design-system/tokens.css">
-<link rel="stylesheet" href="https://chi.qzz.io/chi-design-system/components.css">
-<link rel="stylesheet" href="https://chi.qzz.io/chi-design-system/navigation.css">
+<!-- chi-system v1.2.0 (pinned a7f018b7836afe42103b717b5379f72a244dfded): theme.js 同步載入、放在樣式表之前，首次繪製前套用主題；tokens/components 由 Worker 以 /chi-system/* 同源路由提供（見 src/vendor/）。 -->
+<script src="/chi-system/theme.js"></script>
+<link rel="stylesheet" href="/chi-system/tokens.css">
+<link rel="stylesheet" href="/chi-system/components.css">
 <style>
 :root{font-synthesis:none}
 html{min-height:100%;scroll-behavior:smooth}
-body.chi-page{display:flex;min-height:100vh;min-height:100dvh;flex-direction:column}
-.chi-site-header__inner{min-height:64px}
-.sms-brand{display:inline-flex;align-items:center;gap:.65rem;color:var(--chi-color-text-strong);text-decoration:none;font-weight:750;letter-spacing:-.02em}
-.sms-brand img{display:block;width:2rem;height:2rem;object-fit:contain}
-.sms-brand .logo-dark{display:none}
-[data-chi-theme=dark] .sms-brand .logo-light{display:none}
-[data-chi-theme=dark] .sms-brand .logo-dark{display:block}
+body{display:flex;min-height:100vh;min-height:100dvh;flex-direction:column}
+.sms-skip-link{position:absolute;left:1rem;top:-4rem;z-index:100;padding:.5rem 1rem;border-radius:var(--chi-radius-md);background:var(--chi-color-surface-raised);color:var(--chi-color-text-primary)}
+.sms-skip-link:focus{top:1rem}
+.sms-brand{font-weight:750;letter-spacing:-.02em}
 .sms-header-actions{display:flex;align-items:center;gap:.5rem}
-.sms-theme{max-width:9rem;min-height:40px;padding:.4rem .6rem;border:1px solid var(--chi-color-border-strong);border-radius:var(--chi-radius-md);background:var(--chi-color-surface);color:var(--chi-color-text);font:inherit;font-size:var(--chi-text-sm)}
+.sms-theme{max-width:9rem;min-height:40px;padding:.4rem .6rem;border:1px solid var(--chi-color-border-strong);border-radius:var(--chi-radius-md);background:var(--chi-color-surface);color:var(--chi-color-text-primary);font:inherit;font-size:var(--chi-font-size-body-small)}
 .sms-main{flex:1;width:min(calc(100% - 2.5rem),880px);margin:0 auto;padding:2.25rem 0 4rem}
 .sms-page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.75rem}
-.sms-page-head h1{margin:0;color:var(--chi-color-text-strong);font-size:var(--chi-text-2xl);line-height:var(--chi-leading-tight);letter-spacing:-.035em}
+.sms-page-head h1{margin:0;color:var(--chi-color-text-primary);letter-spacing:-.035em}
 .sms-page-head p{margin:.55rem 0 0;color:var(--chi-color-text-muted)}
-.sms-section-label{margin:0 0 .75rem;color:var(--chi-color-text-muted);font-size:var(--chi-text-xs);font-weight:700;letter-spacing:.07em}
+.sms-section-label{margin:0 0 .75rem;color:var(--chi-color-text-muted);font-size:var(--chi-font-size-caption);font-weight:700;letter-spacing:.07em}
 .sms-login{max-width:480px;margin:3rem auto}
-.sms-login h2{margin:0;color:var(--chi-color-text-strong);font-size:var(--chi-text-xl)}
-.sms-login .chi-description{margin:.5rem 0 1.25rem;text-align:left;font-size:var(--chi-text-sm)}
+.sms-login h2{margin:0;color:var(--chi-color-text-primary);font-size:var(--chi-font-size-section-title)}
+.sms-desc{margin:.5rem 0 1.25rem;text-align:left;font-size:var(--chi-font-size-body-small);color:var(--chi-color-text-secondary)}
 .sms-form{display:flex;flex-direction:column;gap:.85rem}
 .sms-field{display:flex;flex-direction:column;gap:.4rem}
 .sms-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.75rem;margin-bottom:1rem}
 .sms-toolbar-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 .sms-list{display:flex;flex-direction:column;gap:.75rem}
-.sms-item{padding:1.1rem 1.2rem;border:1px solid var(--chi-color-border);border-radius:var(--chi-radius-lg);background:var(--chi-color-surface)}
+.sms-item{padding:1.1rem 1.2rem;border:1px solid var(--chi-color-border-subtle);border-radius:var(--chi-radius-lg);background:var(--chi-color-surface)}
 .sms-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
-.sms-sender{margin:0;color:var(--chi-color-text-strong);font-size:var(--chi-text-md);font-weight:700;overflow-wrap:anywhere}
-.sms-time{flex:none;color:var(--chi-color-text-muted);font-size:var(--chi-text-xs);text-align:right}
-.sms-message{margin:.85rem 0 0;color:var(--chi-color-text);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}
-.sms-code-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1rem;padding:.7rem .8rem;border:1px solid var(--chi-color-accent-border);border-radius:var(--chi-radius-md);background:var(--chi-color-accent-soft)}
-.sms-code-label{display:block;margin-bottom:.1rem;color:var(--chi-color-text-muted);font-size:var(--chi-text-xs)}
-.sms-code{color:var(--chi-color-text-strong);font-family:var(--chi-font-mono);font-size:1.35rem;font-weight:750;letter-spacing:.08em;overflow-wrap:anywhere}
+.sms-sender{margin:0;color:var(--chi-color-text-primary);font-size:var(--chi-font-size-body);font-weight:700;overflow-wrap:anywhere}
+.sms-time{flex:none;color:var(--chi-color-text-muted);font-size:var(--chi-font-size-caption);text-align:right}
+.sms-message{margin:.85rem 0 0;color:var(--chi-color-text-primary);white-space:pre-wrap;overflow-wrap:anywhere;line-height:var(--chi-font-line-height-body)}
+.sms-code-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1rem;padding:.7rem .8rem;border:1px solid var(--chi-color-border-subtle);border-radius:var(--chi-radius-md);background:var(--chi-color-info-bg)}
+.sms-code-label{display:block;margin-bottom:.1rem;color:var(--chi-color-text-muted);font-size:var(--chi-font-size-caption)}
+.sms-code{color:var(--chi-color-text-primary);font-family:var(--chi-font-mono);font-size:1.35rem;font-weight:750;letter-spacing:.08em;overflow-wrap:anywhere}
 .sms-item-actions{display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
-.sms-item-actions .chi-button{min-height:36px;padding-inline:.8rem;font-size:var(--chi-text-xs)}
-.sms-item-actions .sms-delete{color:var(--chi-color-danger,var(--chi-color-text));border-color:var(--chi-color-border-strong)}
+.sms-item-actions .sms-delete{color:var(--chi-color-danger);border-color:var(--chi-color-border-strong)}
 .sms-hidden{display:none!important}
-.sms-status{min-height:1.5rem;margin:.5rem 0;color:var(--chi-color-text-muted);font-size:var(--chi-text-sm)}
-.sms-toast{position:fixed;right:1rem;bottom:1rem;z-index:50;max-width:min(26rem,calc(100vw - 2rem));padding:.75rem 1rem;border:1px solid var(--chi-color-border-strong);border-radius:var(--chi-radius-md);background:var(--chi-color-surface-raised);color:var(--chi-color-text);box-shadow:var(--chi-shadow-md)}
-.sms-footer{border-top:1px solid var(--chi-color-border);background:var(--chi-color-surface)}
-.sms-footer-inner{display:flex;min-height:60px;align-items:center;justify-content:space-between;gap:1rem;padding-block:1rem;color:var(--chi-color-text-muted);font-size:var(--chi-text-xs)}
-.sms-footer a{color:inherit;text-decoration:none}
-.sms-footer a:hover{color:var(--chi-color-accent)}
+.sms-status{min-height:1.5rem;margin:.5rem 0;color:var(--chi-color-text-muted);font-size:var(--chi-font-size-body-small)}
+.sms-toast{position:fixed;right:1rem;bottom:1rem;z-index:50;max-width:min(26rem,calc(100vw - 2rem));padding:.75rem 1rem;border:1px solid var(--chi-color-border-strong);border-radius:var(--chi-radius-md);background:var(--chi-color-surface-raised);color:var(--chi-color-text-primary);box-shadow:var(--chi-shadow-raised)}
 button:disabled{opacity:.6;cursor:wait}
-@media(max-width:620px){
- .chi-container{width:calc(100% - 1.5rem)}
+@media(max-width:767px){
  .sms-main{width:calc(100% - 1.5rem);padding-top:1.5rem}
  .sms-page-head{align-items:flex-start;flex-direction:column}
  .sms-toolbar{grid-template-columns:1fr}
@@ -308,37 +314,34 @@ button:disabled{opacity:.6;cursor:wait}
  .sms-item{padding:1rem}
  .sms-item-head{flex-direction:column;gap:.35rem}
  .sms-time{text-align:left}
- .sms-footer-inner{align-items:flex-start;flex-direction:column;justify-content:center;gap:.25rem}
  .sms-theme{max-width:7.5rem}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
-<body class="chi-page">
-<a class="chi-skip-link" href="#main-content">跳至主要內容</a>
-<header class="chi-site-header">
-  <div class="chi-container chi-site-header__inner">
-    <a class="sms-brand" href="/" aria-label="Chi SMS 首頁">
-      <img class="logo-light" src="https://raw.githubusercontent.com/47tsai/chi-design-system/main/logo/blue-b.png" alt="">
-      <img class="logo-dark" src="https://raw.githubusercontent.com/47tsai/chi-design-system/main/logo/blue-w.png" alt="">
-      <span>CHI SMS</span>
-    </a>
-    <div class="sms-header-actions">
-      <select id="theme" class="sms-theme" aria-label="色彩主題">
-        <option value="system">跟隨系統</option>
-        <option value="light">淺色</option>
-        <option value="dark">深色</option>
-      </select>
-      <button id="logout" class="chi-button sms-hidden" type="button">登出</button>
-    </div>
+<body>
+<a class="sms-skip-link" href="#main-content">跳至主要內容</a>
+<header class="chi-header">
+  <a class="chi-header__brand sms-brand" href="/" aria-label="Chi SMS 首頁">
+    <img class="chi-header__logo chi-header__logo--light" src="https://raw.githubusercontent.com/47tsai/chi-system/a7f018b7836afe42103b717b5379f72a244dfded/dist/logo/chi-b.png" alt="">
+    <img class="chi-header__logo chi-header__logo--dark" src="https://raw.githubusercontent.com/47tsai/chi-system/a7f018b7836afe42103b717b5379f72a244dfded/dist/logo/chi-w.png" alt="">
+    <span>CHI SMS</span>
+  </a>
+  <div class="chi-header__actions">
+    <select id="theme" class="sms-theme" aria-label="色彩主題">
+      <option value="system">跟隨系統</option>
+      <option value="light">淺色</option>
+      <option value="dark">深色</option>
+    </select>
+    <button id="logout" class="chi-btn sms-hidden" type="button">登出</button>
   </div>
 </header>
-<main class="sms-main" id="main-content" tabindex="-1">
-  <section id="login" class="chi-panel sms-login">
+<main class="chi-main sms-main" id="main-content" tabindex="-1">
+  <section id="login" class="chi-card sms-login">
     <p class="sms-section-label">PRIVATE INBOX</p>
     <h2>登入簡訊收件匣</h2>
-    <p class="chi-description">使用 Chi Auth 與已註冊的 Passkey 安全登入。Chi SMS 不會保存你的 Chi Auth 密碼或 Passkey。</p>
-    <button id="loginChiAuth" class="chi-button chi-button--primary" type="button">使用 Chi Auth 登入</button>
+    <p class="sms-desc">使用 Chi Auth 與已註冊的 Passkey 安全登入。Chi SMS 不會保存你的 Chi Auth 密碼或 Passkey。</p>
+    <button id="loginChiAuth" class="chi-btn chi-btn--primary" type="button">使用 Chi Auth 登入</button>
     <p id="loginStatus" class="sms-status" role="status" aria-live="polite"></p>
   </section>
   <section id="inbox" class="sms-hidden">
@@ -349,38 +352,34 @@ button:disabled{opacity:.6;cursor:wait}
     <div class="sms-toolbar">
       <input id="search" class="chi-input" type="search" placeholder="搜尋寄件者或簡訊內容" aria-label="搜尋寄件者或簡訊內容">
       <div class="sms-toolbar-actions">
-        <button id="refresh" class="chi-button" type="button">重新整理</button>
-        <button id="export" class="chi-button" type="button">匯出 CSV</button>
-        <button id="clear" class="chi-button chi-button--danger" type="button">清除全部簡訊</button>
+        <button id="refresh" class="chi-btn" type="button">重新整理</button>
+        <button id="export" class="chi-btn" type="button">匯出 CSV</button>
+        <button id="clear" class="chi-btn chi-btn--danger" type="button">清除全部簡訊</button>
       </div>
     </div>
     <p id="status" class="sms-status" role="status" aria-live="polite"></p>
     <div id="items" class="sms-list"></div>
   </section>
 </main>
-<footer class="sms-footer"><div class="chi-container sms-footer-inner"><span>CHI SMS · 私人簡訊收件匣</span><a href="https://chi.qzz.io/chi-design-system/" target="_blank" rel="noreferrer">Chi Design System</a></div></footer>
+<footer class="chi-footer"><span>CHI SMS · 私人簡訊收件匣</span><a class="chi-link" href="https://github.com/47tsai/chi-system" target="_blank" rel="noreferrer">Chi System</a></footer>
 <div id="toast" class="sms-toast sms-hidden" role="status" aria-live="polite"></div>
 <script>
 (() => {
-  const root = document.documentElement;
+  // chi-system v1.2.0 主題：theme.js 已在 <head> 同步載入並套用（key chi-theme-mode，
+  // data-chi-theme 永遠是 light 或 dark、另加 data-chi-theme-mode；舊主題 key
+  // 不搬移，第一次開啟為 system）。這裡只做薄包裝：select 與 ChiTheme 雙向同步。
   const themeSelect = document.getElementById("theme");
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
-  const savedTheme = () => { try { return localStorage.getItem("chi-sms-theme") || "system"; } catch { return "system"; } };
-  let theme = savedTheme();
-  function applyTheme(value) {
-    theme = value;
-    if (value === "dark" || (value === "system" && media.matches)) root.setAttribute("data-chi-theme", "dark");
-    else root.removeAttribute("data-chi-theme");
-    themeSelect.value = value;
+  function syncThemeUI() {
+    if (window.ChiTheme) themeSelect.value = window.ChiTheme.getMode();
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = root.getAttribute("data-chi-theme") === "dark" ? "#17191f" : "#f6f8fc";
+    if (meta) meta.content = document.documentElement.getAttribute("data-chi-theme") === "dark" ? "#17191f" : "#f6f8fc";
   }
-  applyTheme(theme);
+  syncThemeUI();
   themeSelect.addEventListener("change", () => {
-    applyTheme(themeSelect.value);
-    try { localStorage.setItem("chi-sms-theme", themeSelect.value); } catch {}
+    if (window.ChiTheme) window.ChiTheme.setMode(themeSelect.value);
+    syncThemeUI();
   });
-  media.addEventListener?.("change", () => { if (theme === "system") applyTheme("system"); });
+  window.addEventListener("chi-theme-change", syncThemeUI);
 
   let accessToken = "";
   try { accessToken = sessionStorage.getItem("chi-sms-access-token") || ""; } catch {}
@@ -494,15 +493,15 @@ button:disabled{opacity:.6;cursor:wait}
     const codes = messages.filter(message => extractCode(message.message)).length;
     $("count").textContent = messages.length + " 則簡訊" + (codes ? " · " + codes + " 則含驗證碼" : "");
     if (!messages.length) {
-      $("items").innerHTML = '<div class="chi-empty"><p>目前沒有符合的簡訊</p><p class="chi-help">收到新訊息後，會自動出現在這裡。</p></div>';
+      $("items").innerHTML = '<div class="chi-state"><p class="chi-state__title">目前沒有符合的簡訊</p><p class="chi-state__desc">收到新訊息後，會自動出現在這裡。</p></div>';
       return;
     }
     $("items").innerHTML = messages.map(message => {
       const code = extractCode(message.message);
       return '<article class="sms-item"><div class="sms-item-head"><h2 class="sms-sender">' + esc(message.sender || "未知寄件者") + '</h2><time class="sms-time">' + esc(formatDate(message.received_at)) + '</time></div>' +
         '<div class="sms-message">' + esc(message.message) + '</div>' +
-        (code ? '<div class="sms-code-row"><div><span class="sms-code-label">偵測到驗證碼</span><span class="sms-code">' + esc(code) + '</span></div><button class="chi-button chi-button--primary" type="button" data-copy-code="' + esc(code) + '">複製驗證碼</button></div>' : '') +
-        '<div class="sms-item-actions"><button class="chi-button" type="button" data-copy-message="' + esc(message.id) + '">複製完整簡訊</button><button class="chi-button sms-delete" type="button" data-delete-message="' + esc(message.id) + '">刪除此則</button></div></article>';
+        (code ? '<div class="sms-code-row"><div><span class="sms-code-label">偵測到驗證碼</span><span class="sms-code">' + esc(code) + '</span></div><button class="chi-btn chi-btn--primary chi-btn--sm" type="button" data-copy-code="' + esc(code) + '">複製驗證碼</button></div>' : '') +
+        '<div class="sms-item-actions"><button class="chi-btn chi-btn--sm" type="button" data-copy-message="' + esc(message.id) + '">複製完整簡訊</button><button class="chi-btn chi-btn--sm sms-delete" type="button" data-delete-message="' + esc(message.id) + '">刪除此則</button></div></article>';
     }).join("");
   }
   function base64Url(bytes) {
@@ -727,10 +726,10 @@ button:disabled{opacity:.6;cursor:wait}
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "no-store",
-      // The page is a single file with inline <style>/<script>, so
-      // 'unsafe-inline' is required for now; the policy still blocks
-      // framing and restricts every other source to the Chi origins.
-      "Content-Security-Policy": "default-src 'self'; style-src 'self' https://chi.qzz.io 'unsafe-inline'; img-src 'self' https://raw.githubusercontent.com data:; font-src 'self' https://chi.qzz.io; script-src 'self' 'unsafe-inline'; connect-src 'self' https://auth.chi.qzz.io; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+      // chi-system CSS/JS 由 Worker 以 /chi-system/* 同源路由提供；自訂 <style> 與主程式
+      // <script> 仍為內嵌，故 'unsafe-inline' 仍需保留；圖片允許釘版 raw.githubusercontent
+      // logo，其餘來源限同源與 Chi Auth。
+      "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://raw.githubusercontent.com data:; font-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://auth.chi.qzz.io; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
       ...securityHeaders,
     },
   });
@@ -750,6 +749,17 @@ export default {
 
     if (request.method === "GET" && url.pathname === "/health") {
       return json({ service: "SMS Forwarder", status: "ok" });
+    }
+
+    // chi-system v1.2.0 vendored assets (pinned a7f018b7836afe42103b717b5379f72a244dfded).
+    if (request.method === "GET" && url.pathname === "/chi-system/tokens.css") {
+      return new Response(CHI_SYSTEM_TOKENS_CSS, { headers: { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=86400", ...securityHeaders } });
+    }
+    if (request.method === "GET" && url.pathname === "/chi-system/components.css") {
+      return new Response(CHI_SYSTEM_COMPONENTS_CSS, { headers: { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=86400", ...securityHeaders } });
+    }
+    if (request.method === "GET" && url.pathname === "/chi-system/theme.js") {
+      return new Response(CHI_SYSTEM_THEME_JS, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "public, max-age=86400", ...securityHeaders } });
     }
 
     if (request.method === "GET" && url.pathname === "/api/messages") {
