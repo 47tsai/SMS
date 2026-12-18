@@ -9,7 +9,7 @@ Configure these repository secrets:
 - `CLOUDFLARE_API_TOKEN`: Cloudflare API token with permission to deploy Workers.
 - `CLOUDFLARE_ACCOUNT_ID`: Cloudflare account ID.
 
-Pushing changes to `main` deploys the Worker automatically.
+Pushing changes to `main` deploys the Worker automatically when the changed paths match the `paths` filter in `.github/workflows/deploy.yml`. That filter must include `public/**` (the vendored chi-system copies) and `package.json`, otherwise frontend-only changes silently skip deployment; the deploy job should also run `npm test` before applying migrations and carry `timeout-minutes: 15` plus a `concurrency` group so overlapping pushes cannot deploy at the same time.
 
 ## Cloudflare Worker runtime secrets
 
