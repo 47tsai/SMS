@@ -340,13 +340,13 @@ button:disabled{opacity:.6;cursor:wait}
   <section id="login" class="chi-card sms-login">
     <p class="sms-section-label">PRIVATE INBOX</p>
     <h2>登入簡訊收件匣</h2>
-    <p class="sms-desc">使用 Chi Auth 與已註冊的 Passkey 安全登入。Chi SMS 不會保存你的 Chi Auth 密碼或 Passkey。</p>
+    <p class="sms-desc">Chi SMS 不會保存你的 Chi Auth 密碼或 Passkey。</p>
     <button id="loginChiAuth" class="chi-btn chi-btn--primary" type="button">使用 Chi Auth 登入</button>
     <p id="loginStatus" class="sms-status" role="status" aria-live="polite"></p>
   </section>
   <section id="inbox" class="sms-hidden">
     <div class="sms-page-head">
-      <div><p class="sms-section-label">MESSAGES</p><h1>簡訊收件匣</h1><p>集中查看轉發簡訊，驗證碼可直接複製。</p></div>
+      <div><p class="sms-section-label">MESSAGES</p><h1>簡訊收件匣</h1></div>
       <span id="count" class="chi-badge">0 則簡訊</span>
     </div>
     <div class="sms-toolbar">
@@ -493,7 +493,7 @@ button:disabled{opacity:.6;cursor:wait}
     const codes = messages.filter(message => extractCode(message.message)).length;
     $("count").textContent = messages.length + " 則簡訊" + (codes ? " · " + codes + " 則含驗證碼" : "");
     if (!messages.length) {
-      $("items").innerHTML = '<div class="chi-state"><p class="chi-state__title">目前沒有符合的簡訊</p><p class="chi-state__desc">收到新訊息後，會自動出現在這裡。</p></div>';
+      $("items").innerHTML = '<div class="chi-state"><p class="chi-state__title">目前沒有符合的簡訊</p></div>';
       return;
     }
     $("items").innerHTML = messages.map(message => {

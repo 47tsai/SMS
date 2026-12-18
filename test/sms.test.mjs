@@ -419,3 +419,11 @@ test("vendored src modules are byte-identical to the public chi-system copies", 
   assert.ok(readVendor("tokens.css").includes("--chi-color-brand"), "tokens.css carries brand token");
   assert.ok(readFileSync(path.join(REPO_ROOT, "public", "chi-system", "README.md"), "utf8").includes(PINNED_COMMIT));
 });
+
+// 可見文案守門：禁止 AI 味署名／說明字眼出現在使用者看得到的頁面原始碼裡。
+test("visible copy has no AI-attribution wording", () => {
+  const src = readFileSync(path.join(REPO_ROOT, "src", "index.js"), "utf8");
+  for (const phrase of ["AI 生成", "由 AI", "AI 助手製作", "人工智慧"]) {
+    assert.ok(!src.includes(phrase), "visible copy must not contain: " + phrase);
+  }
+});
