@@ -6,7 +6,7 @@
 //   messages are split across several embed fields instead of being dropped.
 // - Retention is 30 days, measured from server-side ingestion time (UTC).
 //   Discord copies are a separate copy and are NOT deleted by cleanup.
-// chi-system v1.2.0 (pinned a7f018b7836afe42103b717b5379f72a244dfded).
+// chi-system v2.1.0 (pinned 96588668370639e6aac188c56e1ac86e94da2f2f).
 // Vendor source: public/chi-system/ (verbatim copies of 47tsai/chi-system
 // dist/ at the pinned commit, see its README). src/vendor/*.js are the same
 // contents wrapped as String.raw template literals so Wrangler bundles them
@@ -264,9 +264,9 @@ function page() {
 <meta name="theme-color" content="#f6f8fc">
 <meta name="description" content="Chi SMS 簡訊收件匣">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/47tsai/chi-system/a7f018b7836afe42103b717b5379f72a244dfded/dist/logo/chi-w.png">
+<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/47tsai/chi-system/96588668370639e6aac188c56e1ac86e94da2f2f/dist/logo/chi-w.png">
 <title>Chi SMS · 簡訊收件匣</title>
-<!-- chi-system v1.2.0 (pinned a7f018b7836afe42103b717b5379f72a244dfded): theme.js 同步載入、放在樣式表之前，首次繪製前套用主題；tokens/components 由 Worker 以 /chi-system/* 同源路由提供（見 src/vendor/）。 -->
+<!-- chi-system v2.1.0 (pinned 96588668370639e6aac188c56e1ac86e94da2f2f): theme.js 同步載入、放在樣式表之前，首次繪製前套用主題；tokens/components 由 Worker 以 /chi-system/* 同源路由提供（見 src/vendor/）。 -->
 <script src="/chi-system/theme.js"></script>
 <link rel="stylesheet" href="/chi-system/tokens.css">
 <link rel="stylesheet" href="/chi-system/components.css">
@@ -278,7 +278,7 @@ body{display:flex;min-height:100vh;min-height:100dvh;flex-direction:column}
 .sms-skip-link:focus{top:1rem}
 .sms-brand{font-weight:750;letter-spacing:-.02em}
 .sms-header-actions{display:flex;align-items:center;gap:.5rem}
-.sms-theme{max-width:9rem;min-height:40px;padding:.4rem .6rem;border:1px solid var(--chi-color-border-strong);border-radius:var(--chi-radius-md);background:var(--chi-color-surface);color:var(--chi-color-text-primary);font:inherit;font-size:var(--chi-font-size-body-small)}
+.sms-theme{max-width:9rem;min-height:40px;padding:.4rem .6rem;border:1px solid var(--chi-color-border-strong);border-radius:var(--chi-radius-sm);background:var(--chi-color-surface);color:var(--chi-color-text-primary);font:inherit;font-size:var(--chi-font-size-body-small)}
 .sms-main{flex:1;width:min(calc(100% - 2.5rem),880px);margin:0 auto;padding:2.25rem 0 4rem}
 .sms-page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.75rem}
 .sms-page-head h1{margin:0;color:var(--chi-color-text-primary);letter-spacing:-.035em}
@@ -323,8 +323,8 @@ button:disabled{opacity:.6;cursor:wait}
 <a class="sms-skip-link" href="#main-content">跳至主要內容</a>
 <header class="chi-header">
   <a class="chi-header__brand sms-brand" href="/" aria-label="Chi SMS 首頁">
-    <img class="chi-header__logo chi-header__logo--light" src="https://raw.githubusercontent.com/47tsai/chi-system/a7f018b7836afe42103b717b5379f72a244dfded/dist/logo/chi-b.png" alt="">
-    <img class="chi-header__logo chi-header__logo--dark" src="https://raw.githubusercontent.com/47tsai/chi-system/a7f018b7836afe42103b717b5379f72a244dfded/dist/logo/chi-w.png" alt="">
+    <img class="chi-header__logo chi-header__logo--light" src="https://raw.githubusercontent.com/47tsai/chi-system/96588668370639e6aac188c56e1ac86e94da2f2f/dist/logo/chi-b.png" alt="">
+    <img class="chi-header__logo chi-header__logo--dark" src="https://raw.githubusercontent.com/47tsai/chi-system/96588668370639e6aac188c56e1ac86e94da2f2f/dist/logo/chi-w.png" alt="">
     <span>CHI SMS</span>
   </a>
   <div class="chi-header__actions">
@@ -365,7 +365,7 @@ button:disabled{opacity:.6;cursor:wait}
 <div id="toast" class="sms-toast sms-hidden" role="status" aria-live="polite"></div>
 <script>
 (() => {
-  // chi-system v1.2.0 主題：theme.js 已在 <head> 同步載入並套用（key chi-theme-mode，
+  // chi-system v2.1.0 主題：theme.js 已在 <head> 同步載入並套用（key chi-theme-mode，
   // data-chi-theme 永遠是 light 或 dark、另加 data-chi-theme-mode；舊主題 key
   // 不搬移，第一次開啟為 system）。這裡只做薄包裝：select 與 ChiTheme 雙向同步。
   const themeSelect = document.getElementById("theme");
@@ -751,7 +751,7 @@ export default {
       return json({ service: "SMS Forwarder", status: "ok" });
     }
 
-    // chi-system v1.2.0 vendored assets (pinned a7f018b7836afe42103b717b5379f72a244dfded).
+    // chi-system v2.1.0 vendored assets (pinned 96588668370639e6aac188c56e1ac86e94da2f2f).
     if (request.method === "GET" && url.pathname === "/chi-system/tokens.css") {
       return new Response(CHI_SYSTEM_TOKENS_CSS, { headers: { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=86400", ...securityHeaders } });
     }

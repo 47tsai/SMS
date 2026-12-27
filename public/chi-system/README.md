@@ -1,8 +1,8 @@
 # chi-system vendor (SMS)
 
-- Version: chi-system **v1.2.0**
+- Version: chi-system **v2.1.0**
 - Source: https://github.com/47tsai/chi-system
-- Pinned commit: `a7f018b7836afe42103b717b5379f72a244dfded`
+- Pinned commit: `96588668370639e6aac188c56e1ac86e94da2f2f`
 
 ## Files
 

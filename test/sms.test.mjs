@@ -353,14 +353,14 @@ test("health and CORS preflight behave", async () => {
 });
 
 // ---------------------------------------------------------------------------
-// chi-system v1.2.0 migration tests
+// chi-system v2.1.0 migration tests
 // ---------------------------------------------------------------------------
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const PINNED_COMMIT = "a7f018b7836afe42103b717b5379f72a244dfded";
+const PINNED_COMMIT = "96588668370639e6aac188c56e1ac86e94da2f2f";
 
 function readVendor(name) {
   return readFileSync(path.join(REPO_ROOT, "public", "chi-system", name), "utf8");
@@ -373,10 +373,10 @@ async function getPage() {
   return { response, html: await response.text() };
 }
 
-test("inbox page uses chi-system v1.2.0, no floating old-system references", async () => {
+test("inbox page uses chi-system v2.1.0, no floating old-system references", async () => {
   const { response, html } = await getPage();
   for (const needle of [
-    "chi-system v1.2.0", PINNED_COMMIT,
+    "chi-system v2.1.0", PINNED_COMMIT,
     "/chi-system/tokens.css", "/chi-system/components.css", "/chi-system/theme.js",
     'data-chi-brand="chi"', "github.com/47tsai/chi-system",
     "chi-btn", "chi-card", "chi-header", "chi-state", "ChiTheme",
