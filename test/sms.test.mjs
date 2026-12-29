@@ -353,14 +353,14 @@ test("health and CORS preflight behave", async () => {
 });
 
 // ---------------------------------------------------------------------------
-// chi-system v2.1.0 migration tests
+// chi-system v2.2.0 migration tests
 // ---------------------------------------------------------------------------
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const PINNED_COMMIT = "96588668370639e6aac188c56e1ac86e94da2f2f";
+const PINNED_COMMIT = "c075576b1672874fda21570cc5114a90e351a82a";
 
 function readVendor(name) {
   return readFileSync(path.join(REPO_ROOT, "public", "chi-system", name), "utf8");
@@ -373,13 +373,17 @@ async function getPage() {
   return { response, html: await response.text() };
 }
 
-test("inbox page uses chi-system v2.1.0, no floating old-system references", async () => {
+test("inbox page uses chi-system v2.2.0, no floating old-system references", async () => {
   const { response, html } = await getPage();
   for (const needle of [
-    "chi-system v2.1.0", PINNED_COMMIT,
+    "chi-system v2.2.0", PINNED_COMMIT,
     "/chi-system/tokens.css", "/chi-system/components.css", "/chi-system/theme.js",
+    "/chi-system/motion.js",
     'data-chi-brand="chi"', "github.com/47tsai/chi-system",
     "chi-btn", "chi-card", "chi-header", "chi-state", "ChiTheme",
+    // v2.2.0 motion: count badges roll via ChiNumber (plain text under
+    // prefers-reduced-motion, handled inside motion.js).
+    "ChiNumber", 'id="countNum"', 'id="codeCountNum"', 'id="countSuffix"', "則含驗證碼",
   ]) assert.ok(html.includes(needle), "page should contain: " + needle);
   for (const banned of [
     "chi-design-system", "chi-sms-theme", "chi.qzz.io/chi-design-system",
@@ -400,6 +404,7 @@ test("vendor routes serve the pinned chi-system files, matching public copies", 
     ["/chi-system/tokens.css", "tokens.css", "text/css"],
     ["/chi-system/components.css", "components.css", "text/css"],
     ["/chi-system/theme.js", "theme.js", "application/javascript"],
+    ["/chi-system/motion.js", "motion.js", "application/javascript"],
   ]) {
     const response = await handler.fetch(new Request("https://sms.chi.qzz.io" + route), makeEnv(db));
     assert.equal(response.status, 200, route);
@@ -411,12 +416,15 @@ test("vendor routes serve the pinned chi-system files, matching public copies", 
 test("vendored src modules are byte-identical to the public chi-system copies", async () => {
   const src = readFileSync(path.join(REPO_ROOT, "src", "index.js"), "utf8");
   assert.ok(src.includes(PINNED_COMMIT), "index.js pins the chi-system commit");
-  for (const file of ["tokens.css", "components.css", "theme.js"]) {
+  for (const file of ["tokens.css", "components.css", "theme.js", "motion.js"]) {
     const pub = readVendor(file);
     const mod = readFileSync(path.join(REPO_ROOT, "src", "vendor", file.replace(".css", ".js").replace("theme.js", "theme.js")), "utf8");
     assert.ok(mod.includes(pub), "src/vendor must contain the full public " + file);
   }
   assert.ok(readVendor("tokens.css").includes("--chi-color-brand"), "tokens.css carries brand token");
+  assert.ok(readVendor("tokens.css").includes("--chi-motion-ease-spring"), "tokens.css carries motion tokens");
+  assert.ok(readVendor("motion.js").includes("ChiNumber"), "motion.js provides ChiNumber");
+  assert.ok(readVendor("motion.js").includes("prefers-reduced-motion"), "motion.js honours reduced motion");
   assert.ok(readFileSync(path.join(REPO_ROOT, "public", "chi-system", "README.md"), "utf8").includes(PINNED_COMMIT));
 });
 

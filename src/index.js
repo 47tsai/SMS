@@ -6,7 +6,7 @@
 //   messages are split across several embed fields instead of being dropped.
 // - Retention is 30 days, measured from server-side ingestion time (UTC).
 //   Discord copies are a separate copy and are NOT deleted by cleanup.
-// chi-system v2.1.0 (pinned 96588668370639e6aac188c56e1ac86e94da2f2f).
+// chi-system v2.2.0 (pinned c075576b1672874fda21570cc5114a90e351a82a).
 // Vendor source: public/chi-system/ (verbatim copies of 47tsai/chi-system
 // dist/ at the pinned commit, see its README). src/vendor/*.js are the same
 // contents wrapped as String.raw template literals so Wrangler bundles them
@@ -14,11 +14,15 @@
 // theme.js must NOT be inlined into PAGE: its header comment contains
 // "</script>", which would close a <script> tag early. Always load it via
 // the /chi-system/theme.js route (synchronous <script> in <head>, before
-// the stylesheets). When updating the version, refresh both copies and
+// the stylesheets). motion.js (ChiNumber 數字滾動) is likewise served via
+// /chi-system/motion.js and loaded synchronously in <head> so the count
+// badges can roll on first render; prefers-reduced-motion shows plain
+// numbers. When updating the version, refresh both copies and
 // run npm test (it asserts they match).
 import CHI_SYSTEM_TOKENS_CSS from "./vendor/tokens.js";
 import CHI_SYSTEM_COMPONENTS_CSS from "./vendor/components.js";
 import CHI_SYSTEM_THEME_JS from "./vendor/theme.js";
+import CHI_SYSTEM_MOTION_JS from "./vendor/motion.js";
 
 const ALLOWED_ORIGIN = "https://sms.chi.qzz.io";
 const MAX_BODY_BYTES = 32 * 1024; // 32 KiB: message <=3500 chars (~10.5 KiB UTF-8) + overhead
@@ -264,10 +268,11 @@ function page() {
 <meta name="theme-color" content="#f6f8fc">
 <meta name="description" content="Chi SMS 簡訊收件匣">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/47tsai/chi-system/96588668370639e6aac188c56e1ac86e94da2f2f/dist/logo/chi-w.png">
+<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/47tsai/chi-system/c075576b1672874fda21570cc5114a90e351a82a/dist/logo/chi-w.png">
 <title>Chi SMS · 簡訊收件匣</title>
-<!-- chi-system v2.1.0 (pinned 96588668370639e6aac188c56e1ac86e94da2f2f): theme.js 同步載入、放在樣式表之前，首次繪製前套用主題；tokens/components 由 Worker 以 /chi-system/* 同源路由提供（見 src/vendor/）。 -->
+<!-- chi-system v2.2.0 (pinned c075576b1672874fda21570cc5114a90e351a82a): theme.js 同步載入、放在樣式表之前，首次繪製前套用主題；motion.js 同步載入提供 ChiNumber 數字滾動（reduced-motion 直顯純文字）；tokens/components 由 Worker 以 /chi-system/* 同源路由提供（見 src/vendor/）。 -->
 <script src="/chi-system/theme.js"></script>
+<script src="/chi-system/motion.js"></script>
 <link rel="stylesheet" href="/chi-system/tokens.css">
 <link rel="stylesheet" href="/chi-system/components.css">
 <style>
@@ -329,8 +334,8 @@ button:disabled{opacity:.6;cursor:wait}
 <a class="sms-skip-link" href="#main-content">跳至主要內容</a>
 <header class="chi-header">
   <a class="chi-header__brand sms-brand" href="/" aria-label="Chi SMS 首頁">
-    <img class="chi-header__logo chi-header__logo--light" src="https://raw.githubusercontent.com/47tsai/chi-system/96588668370639e6aac188c56e1ac86e94da2f2f/dist/logo/chi-b.png" alt="">
-    <img class="chi-header__logo chi-header__logo--dark" src="https://raw.githubusercontent.com/47tsai/chi-system/96588668370639e6aac188c56e1ac86e94da2f2f/dist/logo/chi-w.png" alt="">
+    <img class="chi-header__logo chi-header__logo--light" src="https://raw.githubusercontent.com/47tsai/chi-system/c075576b1672874fda21570cc5114a90e351a82a/dist/logo/chi-b.png" alt="">
+    <img class="chi-header__logo chi-header__logo--dark" src="https://raw.githubusercontent.com/47tsai/chi-system/c075576b1672874fda21570cc5114a90e351a82a/dist/logo/chi-w.png" alt="">
     <span>CHI SMS</span>
   </a>
   <div class="chi-header__actions">
@@ -352,7 +357,7 @@ button:disabled{opacity:.6;cursor:wait}
   <section id="inbox" class="sms-hidden">
     <div class="sms-page-head">
       <h1>簡訊收件匣</h1>
-      <span class="sms-counts"><span id="count" class="chi-badge">0 則簡訊</span><span id="codeCount" class="chi-badge chi-badge--info sms-hidden">0 則含驗證碼</span></span>
+      <span class="sms-counts"><span id="count" class="chi-badge"><span id="countNum">0</span><span id="countSuffix"> 則簡訊</span></span><span id="codeCount" class="chi-badge chi-badge--info sms-hidden"><span id="codeCountNum">0</span><span> 則含驗證碼</span></span></span>
     </div>
     <div class="sms-toolbar">
       <input id="search" class="chi-input" type="search" placeholder="搜尋寄件者或簡訊內容" aria-label="搜尋寄件者或簡訊內容">
@@ -370,7 +375,7 @@ button:disabled{opacity:.6;cursor:wait}
 <div id="toast" class="sms-toast sms-hidden" role="status" aria-live="polite"></div>
 <script>
 (() => {
-  // chi-system v2.1.0 主題：theme.js 已在 <head> 同步載入並套用（key chi-theme-mode，
+  // chi-system v2.2.0 主題：theme.js 已在 <head> 同步載入並套用（key chi-theme-mode，
   // data-chi-theme 永遠是 light 或 dark、另加 data-chi-theme-mode；舊主題 key
   // 不搬移，第一次開啟為 system）。這裡只做薄包裝：select 與 ChiTheme 雙向同步。
   const themeSelect = document.getElementById("theme");
@@ -385,6 +390,13 @@ button:disabled{opacity:.6;cursor:wait}
     syncThemeUI();
   });
   window.addEventListener("chi-theme-change", syncThemeUI);
+
+  // 計數膠囊先以 ChiNumber 渲染 0，首次載入 render() 時逐位滾到實際數；
+  // reduced-motion 時直顯純文字。motion.js 載入失敗就維持純文字 0。
+  if (window.ChiNumber) {
+    window.ChiNumber.set(document.getElementById("countNum"), 0);
+    window.ChiNumber.set(document.getElementById("codeCountNum"), 0);
+  }
 
   let accessToken = "";
   try { accessToken = sessionStorage.getItem("chi-sms-access-token") || ""; } catch {}
@@ -497,8 +509,17 @@ button:disabled{opacity:.6;cursor:wait}
     const messages = (window.smsMessages || []).filter(message => (String(message.sender || "") + " " + String(message.message || "")).toLocaleLowerCase().includes(query));
     const total = (window.smsMessages || []).length;
     const codes = messages.filter(message => extractCode(message.message)).length;
-    $("count").textContent = (query && messages.length !== total ? messages.length + " / " + total : messages.length) + " 則簡訊";
-    $("codeCount").textContent = codes + " 則含驗證碼";
+    // 計數膠囊數字用 ChiNumber 逐位滾動（motion.js）；搜尋篩選時總數以純文字
+    // 附在後面。reduced-motion 時 ChiNumber 直顯格式化純文字；motion.js
+    // 載入失敗時退回純文字，計數照常顯示。
+    if (window.ChiNumber) {
+      window.ChiNumber.set($("countNum"), messages.length);
+      window.ChiNumber.set($("codeCountNum"), codes);
+    } else {
+      $("countNum").textContent = messages.length;
+      $("codeCountNum").textContent = codes;
+    }
+    $("countSuffix").textContent = (query && messages.length !== total ? " / " + total : "") + " 則簡訊";
     $("codeCount").classList.toggle("sms-hidden", !codes);
     if (!messages.length) {
       $("items").innerHTML = '<div class="chi-state sms-empty"><p class="chi-state__title">目前沒有符合的簡訊</p></div>';
@@ -759,7 +780,7 @@ export default {
       return json({ service: "SMS Forwarder", status: "ok" });
     }
 
-    // chi-system v2.1.0 vendored assets (pinned 96588668370639e6aac188c56e1ac86e94da2f2f).
+    // chi-system v2.2.0 vendored assets (pinned c075576b1672874fda21570cc5114a90e351a82a).
     if (request.method === "GET" && url.pathname === "/chi-system/tokens.css") {
       return new Response(CHI_SYSTEM_TOKENS_CSS, { headers: { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=86400", ...securityHeaders } });
     }
@@ -768,6 +789,9 @@ export default {
     }
     if (request.method === "GET" && url.pathname === "/chi-system/theme.js") {
       return new Response(CHI_SYSTEM_THEME_JS, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "public, max-age=86400", ...securityHeaders } });
+    }
+    if (request.method === "GET" && url.pathname === "/chi-system/motion.js") {
+      return new Response(CHI_SYSTEM_MOTION_JS, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "public, max-age=86400", ...securityHeaders } });
     }
 
     if (request.method === "GET" && url.pathname === "/api/messages") {

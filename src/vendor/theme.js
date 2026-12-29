@@ -1,4 +1,4 @@
-// chi-system v2.1.0 (pinned 96588668370639e6aac188c56e1ac86e94da2f2f). DO NOT EDIT by hand.
+// chi-system v2.2.0 (pinned c075576b1672874fda21570cc5114a90e351a82a). DO NOT EDIT by hand.
 // Verbatim copy of 47tsai/chi-system dist/ at the pinned commit;
 // source of truth is public/chi-system/ (see its README). Wrapped in
 // String.raw so the content is byte-identical (no backticks, no ${}).

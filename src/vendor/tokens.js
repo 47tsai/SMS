@@ -1,4 +1,4 @@
-// chi-system v2.1.0 (pinned 96588668370639e6aac188c56e1ac86e94da2f2f). DO NOT EDIT by hand.
+// chi-system v2.2.0 (pinned c075576b1672874fda21570cc5114a90e351a82a). DO NOT EDIT by hand.
 // Verbatim copy of 47tsai/chi-system dist/ at the pinned commit;
 // source of truth is public/chi-system/ (see its README). Wrapped in
 // String.raw so the content is byte-identical (no backticks, no ${}).
@@ -115,7 +115,11 @@ export default String.raw`/* chi-system tokens.css — 生成物，DO NOT EDIT�
   --chi-color-watermark: #4A88FC21;
   --chi-duration-base: 200ms;
   --chi-duration-fast: 120ms;
+  --chi-duration-layout: 420ms;
+  --chi-duration-number: 640ms;
   --chi-duration-slow: 320ms;
+  --chi-easing-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --chi-easing-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   --chi-focus-offset: 2px;
   --chi-focus-width: 2px;
   --chi-font-line-height-body: 25px;
@@ -165,6 +169,13 @@ export default String.raw`/* chi-system tokens.css — 生成物，DO NOT EDIT�
   --chi-layout-hero-max: 28em;
   --chi-layout-sidebar-collapsed-width: 72px;
   --chi-layout-sidebar-width: 256px;
+  --chi-motion-duration-base: 200ms;
+  --chi-motion-duration-fast: 120ms;
+  --chi-motion-duration-layout: 420ms;
+  --chi-motion-duration-number: 640ms;
+  --chi-motion-duration-slow: 320ms;
+  --chi-motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --chi-motion-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   --chi-radius-card: 14px;
   --chi-radius-full: 999px;
   --chi-radius-grid: 16px;

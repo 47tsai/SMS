@@ -1,8 +1,8 @@
-// chi-system v2.1.0 (pinned 96588668370639e6aac188c56e1ac86e94da2f2f). DO NOT EDIT by hand.
+// chi-system v2.2.0 (pinned c075576b1672874fda21570cc5114a90e351a82a). DO NOT EDIT by hand.
 // Verbatim copy of 47tsai/chi-system dist/ at the pinned commit;
 // source of truth is public/chi-system/ (see its README). Wrapped in
 // String.raw so the content is byte-identical (no backticks, no ${}).
-export default String.raw`/* chi-system components.css — 生成物，DO NOT EDIT。由 scripts/build-site.mjs 串接 components/<元件>/*.css 產生。順序：header、footer、sidebar、button、icon、advanced、base。 */
+export default String.raw`/* chi-system components.css — 生成物，DO NOT EDIT。由 scripts/build-site.mjs 串接 components/<元件>/*.css 產生。順序：header、footer、sidebar、button、icon、advanced、motion、base。 */
 
 /* --- header/header.css --- */
 /* chi-system Header — 只引 Token，不寫原始值。 */
@@ -149,7 +149,8 @@ export default String.raw`/* chi-system components.css — 生成物，DO NOT ED
   background: var(--chi-sidebar-background);
   border-right: var(--chi-base-border-default-width) solid var(--chi-color-line);
   transform: translateX(-100%);
-  transition: transform var(--chi-duration-base) ease;
+  overflow: hidden;
+  transition: transform var(--chi-motion-duration-base) var(--chi-motion-ease-out), width var(--chi-motion-duration-layout) var(--chi-motion-ease-spring);
 }
 .chi-sidebar.mobile-open {
   transform: none;
@@ -224,6 +225,8 @@ html.chi-sidebar-open body {
   cursor: pointer;
   flex: 0 0 auto;
 }
+.chi-sidebar__trigger, .chi-sidebar__theme { transition: transform var(--chi-motion-duration-fast) var(--chi-motion-ease-spring), background-color var(--chi-motion-duration-base) var(--chi-motion-ease-out); }
+.chi-sidebar__trigger:active, .chi-sidebar__theme:active { transform: scale(0.94); }
 .chi-sidebar__trigger:focus-visible,
 .chi-sidebar__theme:focus-visible {
   outline: var(--chi-focus-width) solid var(--chi-color-focus-ring);
@@ -239,6 +242,7 @@ html.chi-sidebar-open body {
   padding: var(--chi-space-2);
 }
 .chi-sidebar__nav a {
+  /* 不 transition color/background：主題切換要即時，否則 axe 會在過渡中途量到對比不足。 */
   display: flex;
   align-items: center;
   gap: var(--chi-space-2);
@@ -378,8 +382,9 @@ html.chi-sidebar-open body {
   border: var(--chi-base-border-default-width) solid var(--chi-color-border-subtle);
   border-radius: var(--chi-radius-sm);
   cursor: pointer;
-  transition: filter var(--chi-duration-base);
+  transition: filter var(--chi-motion-duration-base) var(--chi-motion-ease-out), transform var(--chi-motion-duration-fast) var(--chi-motion-ease-spring);
 }
+.chi-btn:active:not(:disabled) { transform: scale(0.97); }
 .chi-btn:focus-visible {
   outline: var(--chi-focus-width) solid var(--chi-color-focus-ring);
   outline-offset: var(--chi-focus-offset);
@@ -888,6 +893,62 @@ svg.chi-icon--lg {
 }
 .chi-bg { background-color: var(--chi-color-bg); }
 
+/* --- motion/motion.css --- */
+/* chi-system Motion — 動效只服務狀態變化與空間關係（齊 2026-12-29 看示範定案）。
+   三種：數字逐位滾動、版面讓位、按鈕／開關回彈（回彈在 button／base／sidebar）。
+   曲線與時間一律引 motion token；prefers-reduced-motion 全關。 */
+
+/* 版面讓位 primitive：側欄展開／收合、面板改寬時，相鄰內容平滑讓位。 */
+.chi-motion-layout {
+  transition:
+    width var(--chi-motion-duration-layout) var(--chi-motion-ease-spring),
+    flex-basis var(--chi-motion-duration-layout) var(--chi-motion-ease-spring),
+    margin var(--chi-motion-duration-layout) var(--chi-motion-ease-spring),
+    padding var(--chi-motion-duration-layout) var(--chi-motion-ease-spring);
+}
+
+/* 一般淡入淡出：狀態切換用，不做裝飾性進場。 */
+.chi-motion-fade {
+  transition: opacity var(--chi-motion-duration-slow) var(--chi-motion-ease-out);
+}
+
+/* 數字逐位滾動：ChiNumber（motion.js）產生 digit column，千分位逗號不動。
+   tabular numbers 讓位寬固定，滾動時不左右跳。 */
+.chi-number {
+  display: inline-flex;
+  align-items: flex-start;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.chi-number__digit {
+  display: inline-block;
+  width: 0.62em;
+  height: 1em;
+  overflow: hidden;
+}
+.chi-number__strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--chi-motion-duration-number) var(--chi-motion-ease-out);
+}
+.chi-number__strip > span {
+  height: 1em;
+  line-height: 1;
+  text-align: center;
+}
+.chi-number__sep {
+  width: 0.28em;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chi-motion-layout,
+  .chi-motion-fade,
+  .chi-number__strip {
+    transition: none;
+  }
+}
+
 /* --- base/base.css --- */
 /* chi-system base.css — 文件基礎＋表單／Tabs／卡片／清單／表格／徽章／對話框／資料狀態
  * 來源：chi-system-old 的 components.css（HEAD 436f028）第 1–56 行與第 161–719 行，
@@ -1159,7 +1220,7 @@ svg.chi-icon--lg {
   height: var(--chi-base-switch-thumb-size);
   border-radius: var(--chi-radius-full);
   background-color: var(--chi-color-surface);
-  transition: transform var(--chi-duration);
+  transition: transform var(--chi-motion-duration-base) var(--chi-motion-ease-spring);
 }
 
 .chi-switch__input:checked {
@@ -1198,9 +1259,11 @@ svg.chi-icon--lg {
   cursor: pointer;
   white-space: nowrap;
   transition:
-    color var(--chi-duration),
-    border-color var(--chi-duration);
+    color var(--chi-motion-duration-base) var(--chi-motion-ease-out),
+    border-color var(--chi-motion-duration-base) var(--chi-motion-ease-out),
+    transform var(--chi-motion-duration-fast) var(--chi-motion-ease-spring);
 }
+.chi-tab:active:not(:disabled) { transform: scale(0.98); }
 
 .chi-tab:hover:not(:disabled) {
   color: var(--chi-color-text-primary);
@@ -1565,6 +1628,7 @@ a {
   .chi-check__input,
   .chi-radio__input,
   .chi-switch__input,
+  .chi-switch__input::after,
   .chi-card,
   .chi-list__item,
   .chi-tab,
