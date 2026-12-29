@@ -279,39 +279,45 @@ body{display:flex;min-height:100vh;min-height:100dvh;flex-direction:column}
 .sms-brand{font-weight:750;letter-spacing:-.02em}
 .sms-header-actions{display:flex;align-items:center;gap:.5rem}
 .sms-theme{max-width:9rem;min-height:40px;padding:.4rem .6rem;border:1px solid var(--chi-color-border-strong);border-radius:var(--chi-radius-sm);background:var(--chi-color-surface);color:var(--chi-color-text-primary);font:inherit;font-size:var(--chi-font-size-body-small)}
-.sms-main{flex:1;width:min(calc(100% - 2.5rem),880px);margin:0 auto;padding:2.25rem 0 4rem}
-.sms-page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.75rem}
-.sms-page-head h1{margin:0;color:var(--chi-color-text-primary);letter-spacing:-.035em}
-.sms-page-head p{margin:.55rem 0 0;color:var(--chi-color-text-muted)}
-.sms-section-label{margin:0 0 .75rem;color:var(--chi-color-text-muted);font-size:var(--chi-font-size-caption);font-weight:700;letter-spacing:.07em}
-.sms-login{max-width:480px;margin:3rem auto}
+.sms-main{flex:1;width:min(calc(100% - 2.5rem),880px);margin:0 auto;padding:1.5rem 0 3rem}
+.sms-page-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+.sms-page-head h1{margin:0;color:var(--chi-color-text-primary);font-size:26px;line-height:1.25;letter-spacing:-.02em}
+.sms-counts{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.sms-counts .chi-badge{background:var(--chi-color-surface);border-color:var(--chi-color-border-strong);color:var(--chi-color-text-secondary)}
+.sms-counts .chi-badge--info{background:var(--chi-color-info-bg);border-color:var(--chi-color-border-subtle);color:var(--chi-color-info-strong)}
+.sms-login{max-width:480px;margin:2rem auto;padding:1.25rem;border:1px solid var(--chi-color-border-strong);border-radius:var(--chi-radius-md);box-shadow:0 1px 3px rgb(23 32 42/.06)}
 .sms-login h2{margin:0;color:var(--chi-color-text-primary);font-size:var(--chi-font-size-section-title)}
-.sms-desc{margin:.5rem 0 1.25rem;text-align:left;font-size:var(--chi-font-size-body-small);color:var(--chi-color-text-secondary)}
+.sms-desc{margin:.45rem 0 1rem;text-align:left;font-size:var(--chi-font-size-body-small);color:var(--chi-color-text-secondary)}
 .sms-form{display:flex;flex-direction:column;gap:.85rem}
 .sms-field{display:flex;flex-direction:column;gap:.4rem}
-.sms-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.75rem;margin-bottom:1rem}
+.sms-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.6rem;margin-bottom:.75rem}
+.sms-toolbar .chi-input{border-color:var(--chi-color-border-strong);border-radius:var(--chi-radius-md);box-shadow:0 1px 3px rgb(23 32 42/.06)}
 .sms-toolbar-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-.sms-list{display:flex;flex-direction:column;gap:.75rem}
-.sms-item{padding:1.1rem 1.2rem;border:1px solid var(--chi-color-border-subtle);border-radius:var(--chi-radius-lg);background:var(--chi-color-surface)}
+.sms-list{display:flex;flex-direction:column;gap:.625rem}
+.sms-item{padding:.95rem 1rem;border:1px solid var(--chi-color-border-strong);border-radius:var(--chi-radius-md);background:var(--chi-color-surface);box-shadow:0 1px 3px rgb(23 32 42/.06)}
 .sms-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
-.sms-sender{margin:0;color:var(--chi-color-text-primary);font-size:var(--chi-font-size-body);font-weight:700;overflow-wrap:anywhere}
+.sms-sender-row{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;min-width:0}
+.sms-sender-row .sms-sender{margin:0;font-size:var(--chi-font-size-card-title);line-height:1.4;color:var(--chi-color-text-primary);font-weight:700;overflow-wrap:anywhere}
+.sms-tag{display:inline-flex;align-items:center;padding:.05rem .45rem;border:1px solid var(--chi-color-border-subtle);border-radius:var(--chi-radius-full);background:var(--chi-color-info-bg);color:var(--chi-color-info-strong);font-size:var(--chi-font-size-caption);font-weight:600;line-height:1.5;white-space:nowrap}
 .sms-time{flex:none;color:var(--chi-color-text-muted);font-size:var(--chi-font-size-caption);text-align:right}
-.sms-message{margin:.85rem 0 0;color:var(--chi-color-text-primary);white-space:pre-wrap;overflow-wrap:anywhere;line-height:var(--chi-font-line-height-body)}
-.sms-code-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1rem;padding:.7rem .8rem;border:1px solid var(--chi-color-border-subtle);border-radius:var(--chi-radius-md);background:var(--chi-color-info-bg)}
+.sms-message{margin:.6rem 0 0;color:var(--chi-color-text-primary);white-space:pre-wrap;overflow-wrap:anywhere;line-height:var(--chi-font-line-height-body)}
+.sms-code-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.75rem;padding:.6rem .75rem;border:1px solid var(--chi-color-border-subtle);border-radius:var(--chi-radius-md);background:var(--chi-color-info-bg)}
 .sms-code-label{display:block;margin-bottom:.1rem;color:var(--chi-color-text-muted);font-size:var(--chi-font-size-caption)}
 .sms-code{color:var(--chi-color-text-primary);font-family:var(--chi-font-mono);font-size:1.35rem;font-weight:750;letter-spacing:.08em;overflow-wrap:anywhere}
-.sms-item-actions{display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.sms-item-actions{display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;margin-top:.75rem}
 .sms-item-actions .sms-delete{color:var(--chi-color-danger);border-color:var(--chi-color-border-strong)}
 .sms-hidden{display:none!important}
-.sms-status{min-height:1.5rem;margin:.5rem 0;color:var(--chi-color-text-muted);font-size:var(--chi-font-size-body-small)}
+.sms-empty{padding:2rem 1.25rem;border:1px solid var(--chi-color-border-strong);border-radius:var(--chi-radius-md);background:var(--chi-color-surface)}
+.sms-empty .chi-state__title{font-size:var(--chi-font-size-card-title)}
+.sms-status{min-height:1.5rem;margin:.35rem 0;color:var(--chi-color-text-muted);font-size:var(--chi-font-size-body-small)}
 .sms-toast{position:fixed;right:1rem;bottom:1rem;z-index:50;max-width:min(26rem,calc(100vw - 2rem));padding:.75rem 1rem;border:1px solid var(--chi-color-border-strong);border-radius:var(--chi-radius-md);background:var(--chi-color-surface-raised);color:var(--chi-color-text-primary);box-shadow:var(--chi-shadow-raised)}
 button:disabled{opacity:.6;cursor:wait}
 @media(max-width:767px){
- .sms-main{width:calc(100% - 1.5rem);padding-top:1.5rem}
- .sms-page-head{align-items:flex-start;flex-direction:column}
+ .sms-main{width:calc(100% - 1.5rem);padding-top:1rem}
+ .sms-page-head{align-items:flex-start;flex-direction:column;gap:.5rem}
  .sms-toolbar{grid-template-columns:1fr}
  .sms-toolbar-actions{justify-content:space-between}
- .sms-item{padding:1rem}
+ .sms-item{padding:.85rem}
  .sms-item-head{flex-direction:column;gap:.35rem}
  .sms-time{text-align:left}
  .sms-theme{max-width:7.5rem}
@@ -338,7 +344,6 @@ button:disabled{opacity:.6;cursor:wait}
 </header>
 <main class="chi-main sms-main" id="main-content" tabindex="-1">
   <section id="login" class="chi-card sms-login">
-    <p class="sms-section-label">PRIVATE INBOX</p>
     <h2>登入簡訊收件匣</h2>
     <p class="sms-desc">Chi SMS 不會保存你的 Chi Auth 密碼或 Passkey。</p>
     <button id="loginChiAuth" class="chi-btn chi-btn--primary" type="button">使用 Chi Auth 登入</button>
@@ -346,8 +351,8 @@ button:disabled{opacity:.6;cursor:wait}
   </section>
   <section id="inbox" class="sms-hidden">
     <div class="sms-page-head">
-      <div><p class="sms-section-label">MESSAGES</p><h1>簡訊收件匣</h1></div>
-      <span id="count" class="chi-badge">0 則簡訊</span>
+      <h1>簡訊收件匣</h1>
+      <span class="sms-counts"><span id="count" class="chi-badge">0 則簡訊</span><span id="codeCount" class="chi-badge chi-badge--info sms-hidden">0 則含驗證碼</span></span>
     </div>
     <div class="sms-toolbar">
       <input id="search" class="chi-input" type="search" placeholder="搜尋寄件者或簡訊內容" aria-label="搜尋寄件者或簡訊內容">
@@ -490,17 +495,20 @@ button:disabled{opacity:.6;cursor:wait}
   function render() {
     const query = $("search").value.trim().toLocaleLowerCase();
     const messages = (window.smsMessages || []).filter(message => (String(message.sender || "") + " " + String(message.message || "")).toLocaleLowerCase().includes(query));
+    const total = (window.smsMessages || []).length;
     const codes = messages.filter(message => extractCode(message.message)).length;
-    $("count").textContent = messages.length + " 則簡訊" + (codes ? " · " + codes + " 則含驗證碼" : "");
+    $("count").textContent = (query && messages.length !== total ? messages.length + " / " + total : messages.length) + " 則簡訊";
+    $("codeCount").textContent = codes + " 則含驗證碼";
+    $("codeCount").classList.toggle("sms-hidden", !codes);
     if (!messages.length) {
-      $("items").innerHTML = '<div class="chi-state"><p class="chi-state__title">目前沒有符合的簡訊</p></div>';
+      $("items").innerHTML = '<div class="chi-state sms-empty"><p class="chi-state__title">目前沒有符合的簡訊</p></div>';
       return;
     }
     $("items").innerHTML = messages.map(message => {
       const code = extractCode(message.message);
-      return '<article class="sms-item"><div class="sms-item-head"><h2 class="sms-sender">' + esc(message.sender || "未知寄件者") + '</h2><time class="sms-time">' + esc(formatDate(message.received_at)) + '</time></div>' +
+      return '<article class="sms-item"><div class="sms-item-head"><div class="sms-sender-row"><h2 class="sms-sender">' + esc(message.sender || "未知寄件者") + '</h2>' + (code ? '<span class="sms-tag">含驗證碼</span>' : '') + '</div><time class="sms-time">' + esc(formatDate(message.received_at)) + '</time></div>' +
         '<div class="sms-message">' + esc(message.message) + '</div>' +
-        (code ? '<div class="sms-code-row"><div><span class="sms-code-label">偵測到驗證碼</span><span class="sms-code">' + esc(code) + '</span></div><button class="chi-btn chi-btn--primary chi-btn--sm" type="button" data-copy-code="' + esc(code) + '">複製驗證碼</button></div>' : '') +
+        (code ? '<div class="sms-code-row"><div><span class="sms-code-label">驗證碼</span><span class="sms-code">' + esc(code) + '</span></div><button class="chi-btn chi-btn--primary chi-btn--sm" type="button" data-copy-code="' + esc(code) + '">複製驗證碼</button></div>' : '') +
         '<div class="sms-item-actions"><button class="chi-btn chi-btn--sm" type="button" data-copy-message="' + esc(message.id) + '">複製完整簡訊</button><button class="chi-btn chi-btn--sm sms-delete" type="button" data-delete-message="' + esc(message.id) + '">刪除此則</button></div></article>';
     }).join("");
   }
